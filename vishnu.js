@@ -13,7 +13,7 @@ const APP_TIMEZONE = 'Asia/Kolkata';
 
 const PASSWORD_USER_MAP = {
     'PEC': 'Vishnu',
-    'Pooja': 'Pooja'
+    'Pooja': 'Aho'
 };
 
 let messageHistory = [];
@@ -79,7 +79,7 @@ app.get('/', (req, res) => {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Vishnu & Pooja Chat 💗</title>
+    <title>Pooja & Vishnu Chat 💗</title>
 
     <style>
         * {
@@ -627,7 +627,7 @@ app.get('/', (req, res) => {
 
     <div id="login-screen">
         <div class="login-card">
-            <h2>Vishnu & Pooja 💗</h2>
+            <h2>Pooja & Vishnu 💗</h2>
 
             <div id="login-error" class="error-msg"></div>
 
@@ -815,7 +815,7 @@ app.get('/', (req, res) => {
         let isMuted = false;
         let isSpeakerOn = false;
 
-        const LOGIN_STORAGE_KEY = 'Vishnu_Pooja_chat_session_v1';
+        const LOGIN_STORAGE_KEY = 'Pooja_chat_session_v1';
         const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
         const rtcConfig = {
@@ -1431,7 +1431,7 @@ app.get('/', (req, res) => {
             } else if (msg.image) {
                 contentHTML +=
                     '<img src="' + msg.image + '" class="chat-image" ' +
-                    'onclick="openModal(\\'' + msg.image + '\\')" />';
+                    'onclick="openModal(\'' + msg.image + '\')" />';
             } else if (msg.audio) {
                 contentHTML +=
                     '<audio controls class="audio-player" src="' + msg.audio + '"></audio>';
@@ -1761,14 +1761,8 @@ io.on('connection', (socket) => {
 server.listen(PORT, '0.0.0.0', () => {
     console.log(`
 ================================
-    VISHNU & POOJA CHAT 💗
+    POOJA& VISHNU CHAT 💗
 ================================
 Server active on port: ${PORT}
 `);
 });
-```[cite: 1]
-
-### Quick Note
-* `package.json` mein `"start": "node vishnu.js"` aur `express` + `socket.io` dependencies rehne dena.
-* `PASSWORD_USER_MAP` mein `'Pooja': 'Pooja'` ko apne hisab se strong password/PIN se badal lena.
-* Agar CodeAssist app mein `AndroidBridge` use kar rahe ho toh `setCallState`, `setSpeakerphone`, `getSavedSession`, `saveSessionPassword`, `clearSessionPassword`, aur `showNotification` methods same rehne chahiye[cite: 1].
