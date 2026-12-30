@@ -12,8 +12,8 @@ const PORT = process.env.PORT || 3000;
 const APP_TIMEZONE = 'Asia/Kolkata';
 
 const PASSWORD_USER_MAP = {
-    'PEC': 'Vishnu',
-    'Pooja': 'Aho'
+    'VDP': 'Vishnu',
+    'Darling': 'Aho'
 };
 
 let messageHistory = [];
