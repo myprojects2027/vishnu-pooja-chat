@@ -203,29 +203,24 @@ app.get('/', (req, res) => {
         .chat-watermark-bar {
             flex-shrink: 0;
             width: 100%;
-            padding: 7px 12px 9px;
+            padding: 2px 10px 4px;
             display: flex;
             justify-content: center;
             align-items: center;
-            background: rgba(25, 9, 29, 0.96);
-            border-bottom: 1.5px solid #ff4081;
-            box-shadow: 0 2px 14px rgba(255, 64, 129, 0.65);
+            background: rgba(31, 11, 36, 0.96);
+            border-bottom: 1px solid #ffffff;
             z-index: 11;
         }
 
-        .chat-watermark-pill {
-            display: inline-block;
-            padding: 4px 14px;
-            border-radius: 6px;
-            border: 1.2px solid rgba(255, 64, 129, 0.85);
-            background: rgba(255, 64, 129, 0.12);
-            color: #ff80ab;
+        .chat-watermark-text {
+            color: #ffffff;
             font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 1.1px;
+            font-weight: 500;
+            letter-spacing: 0.6px;
             text-transform: uppercase;
-            text-shadow: 0 0 8px rgba(255, 64, 129, 0.95), 0 0 16px rgba(255, 128, 171, 0.65);
-            box-shadow: 0 0 10px rgba(255, 64, 129, 0.45), inset 0 0 8px rgba(255, 64, 129, 0.22);
+            line-height: 1.15;
+            text-shadow: none;
+            box-shadow: none;
         }
 
         .user-info {
@@ -731,7 +726,7 @@ app.get('/', (req, res) => {
         </div>
 
         <div class="chat-watermark-bar" aria-label="Developer Watermark">
-            <span class="chat-watermark-pill">DEVELOPER BY ~ PANDHARI CHAVAN</span>
+            <span class="chat-watermark-text">DEVELOPER BY ~ PANDHARI CHAVAN</span>
         </div>
 
         <div class="messages-container" id="messages"></div>
