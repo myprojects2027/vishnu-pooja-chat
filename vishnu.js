@@ -5,15 +5,19 @@ const { Server } = require('socket.io');
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server, {
-    maxHttpBufferSize: 1e7
+    maxHttpBufferSize: 1e7,
+    cors: {
+        origin: '*',
+        methods: ['GET', 'POST']
+    }
 });
 
 const PORT = process.env.PORT || 3000;
 const APP_TIMEZONE = 'Asia/Kolkata';
 
 const PASSWORD_USER_MAP = {
-    'VDP': 'Vishnu',
-    'Darling': 'Aho'
+    'PEC': 'Vishnu',
+    'Aho': 'Pooja'
 };
 
 let messageHistory = [];
@@ -79,7 +83,7 @@ app.get('/', (req, res) => {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Pooja & Vishnu Chat 💗</title>
+    <title>Pooja & VishnuChat 💗</title>
 
     <style>
         * {
@@ -103,8 +107,25 @@ app.get('/', (req, res) => {
             justify-content: center;
             align-items: center;
             height: 100vh;
+            height: 100dvh;
             padding: 20px;
             background: radial-gradient(circle at top, #2d1430 0%, #120913 75%);
+        }
+
+        .dev-badge {
+            display: inline-block;
+            padding: 7px 18px;
+            margin-bottom: 14px;
+            border-radius: 8px;
+            border: 1.5px solid #ff4081;
+            background: rgba(255, 64, 129, 0.12);
+            color: #ff80ab;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            text-shadow: 0 0 8px rgba(255, 64, 129, 0.9), 0 0 18px rgba(255, 128, 171, 0.65);
+            box-shadow: 0 0 12px rgba(255, 64, 129, 0.55), inset 0 0 10px rgba(255, 64, 129, 0.25);
         }
 
         .login-card {
@@ -626,8 +647,10 @@ app.get('/', (req, res) => {
 <body>
 
     <div id="login-screen">
+        <div class="dev-badge">DEVELOPER BY ~ VishnuCHAVAN</div>
+
         <div class="login-card">
-            <h2>Pooja & Vishnu 💗</h2>
+            <h2>Pooja & Vishnu💗</h2>
 
             <div id="login-error" class="error-msg"></div>
 
@@ -796,7 +819,6 @@ app.get('/', (req, res) => {
     <script src="/socket.io/socket.io.js"></script>
 
     <script>
-
         let socket = null;
         let currentUser = '';
         let partnerName = '';
@@ -953,24 +975,17 @@ app.get('/', (req, res) => {
 
         function playBeep() {
             try {
-                const ctx = new (
-                    window.AudioContext ||
-                    window.webkitAudioContext
-                )();
-
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
                 const osc = ctx.createOscillator();
                 const gain = ctx.createGain();
-
                 osc.type = 'sine';
                 osc.frequency.setValueAtTime(587.33, ctx.currentTime);
                 gain.gain.setValueAtTime(0.1, ctx.currentTime);
-
                 osc.connect(gain);
                 gain.connect(ctx.destination);
-
                 osc.start();
                 osc.stop(ctx.currentTime + 0.15);
-            } catch(e) {}
+            } catch (e) {}
         }
 
         function showError(msg) {
@@ -980,18 +995,15 @@ app.get('/', (req, res) => {
 
         function handleLogin() {
             const password = pwdInput.value.trim();
-
             if (!password) {
                 return showError('Password taklyabina enter nahi hoil!');
             }
-
             loginError.style.display = 'none';
             requestBrowserNotificationPermission();
             initSocket(password);
         }
 
         loginBtn.addEventListener('click', handleLogin);
-
         pwdInput.addEventListener('keydown', function(e) {
             if (e.key === 'Enter') {
                 e.preventDefault();
@@ -1000,17 +1012,11 @@ app.get('/', (req, res) => {
         });
 
         function initSocket(password) {
-            if (socket) {
-                socket.disconnect();
-            }
-
+            if (socket) socket.disconnect();
             socket = io({
                 autoConnect: false,
-                auth: {
-                    password: password
-                }
+                auth: { password: password }
             });
-
             socket.connect();
 
             socket.on('connect_error', (err) => {
@@ -1026,32 +1032,22 @@ app.get('/', (req, res) => {
                 saveCredentialsForBackground(password);
                 loginScreen.style.display = 'none';
                 chatScreen.style.display = 'flex';
-
                 partnerName = currentUser === 'Vishnu' ? 'Pooja' : 'Vishnu';
                 chatPartnerName.textContent = partnerName;
-
-                updatePartnerStatus(
-                    data.onlineUsers.includes(partnerName),
-                    data.lastSeen
-                );
-
+                updatePartnerStatus(data.onlineUsers.includes(partnerName), data.lastSeen);
                 messagesContainer.innerHTML = '';
                 data.history.forEach(appendMessage);
                 scrollToBottom();
-
                 socket.emit('mark_history_seen');
             });
 
             socket.on('user_status_change', (data) => {
-                if (data.username === partnerName) {
-                    updatePartnerStatus(data.online, data.lastSeen);
-                }
+                if (data.username === partnerName) updatePartnerStatus(data.online, data.lastSeen);
             });
 
             socket.on('receive_message', (msg) => {
                 appendMessage(msg);
                 scrollToBottom();
-
                 if (msg.sender === partnerName) {
                     playBeep();
                     const previewText = msg.text
@@ -1084,29 +1080,21 @@ app.get('/', (req, res) => {
 
             socket.on('user_typing', (data) => {
                 if (data.username === partnerName) {
-                    if (data.typing) {
-                        partnerStatus.textContent = 'Typing...';
-                        partnerStatus.classList.add('typing');
-                    } else {
-                        partnerStatus.textContent = 'Online';
-                        partnerStatus.classList.remove('typing');
-                    }
+                    partnerStatus.textContent = data.typing ? 'Typing...' : 'Online';
+                    partnerStatus.classList.toggle('typing', !!data.typing);
                 }
             });
 
             socket.on('message_seen_update', (data) => {
                 if (data.viewer === partnerName) {
-                    const messageElement = document.getElementById('msg-' + data.messageId);
-                    if (messageElement && messageElement.classList.contains('sent')) {
-                        messageElement.classList.add('seen');
-                    }
+                    const el = document.getElementById('msg-' + data.messageId);
+                    if (el && el.classList.contains('sent')) el.classList.add('seen');
                 }
             });
 
             socket.on('history_seen_update', (data) => {
                 if (data.viewer === partnerName) {
-                    const sentMessages = messagesContainer.querySelectorAll('.message.sent:not(.seen)');
-                    sentMessages.forEach(msg => msg.classList.add('seen'));
+                    messagesContainer.querySelectorAll('.message.sent:not(.seen)').forEach(msg => msg.classList.add('seen'));
                 }
             });
 
@@ -1120,10 +1108,7 @@ app.get('/', (req, res) => {
                 callStatusLabel.textContent = pendingVideoCall ? 'Incoming Video Call...' : 'Incoming Voice Call...';
                 acceptCallBtn.style.display = 'flex';
                 callModal.style.display = 'flex';
-                triggerNativeNotification(
-                    data.from || partnerName,
-                    pendingVideoCall ? 'Incoming Video Call' : 'Incoming Voice Call'
-                );
+                triggerNativeNotification(data.from || partnerName, pendingVideoCall ? 'Incoming Video Call' : 'Incoming Voice Call');
             });
 
             socket.on('call_answered', async (data) => {
@@ -1135,15 +1120,11 @@ app.get('/', (req, res) => {
 
             socket.on('ice_candidate', async (data) => {
                 if (peerConnection && data.candidate) {
-                    try {
-                        await peerConnection.addIceCandidate(new RTCIceCandidate(data.candidate));
-                    } catch (e) {}
+                    try { await peerConnection.addIceCandidate(new RTCIceCandidate(data.candidate)); } catch (e) {}
                 }
             });
 
-            socket.on('call_ended', () => {
-                cleanupCallLocal();
-            });
+            socket.on('call_ended', () => cleanupCallLocal());
         }
 
         window.addEventListener('DOMContentLoaded', () => {
@@ -1156,36 +1137,23 @@ app.get('/', (req, res) => {
 
         async function createPeerConnection(isVideo) {
             peerConnection = new RTCPeerConnection(rtcConfig);
-
             localStream = await navigator.mediaDevices.getUserMedia({
                 audio: true,
                 video: isVideo ? { facingMode: 'user' } : false
             });
-
             localVideo.srcObject = localStream;
             localVideo.style.display = isVideo ? 'block' : 'none';
             remoteVideo.style.display = isVideo ? 'block' : 'none';
-
             isSpeakerOn = !!isVideo;
             updateSpeakerButtonUI();
             setNativeCallState(true, isSpeakerOn);
-
-            localStream.getTracks().forEach(track => {
-                peerConnection.addTrack(track, localStream);
-            });
-
+            localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
             peerConnection.ontrack = (event) => {
-                if (event.streams && event.streams[0]) {
-                    remoteVideo.srcObject = event.streams[0];
-                }
+                if (event.streams && event.streams[0]) remoteVideo.srcObject = event.streams[0];
             };
-
             peerConnection.onicecandidate = (event) => {
                 if (event.candidate && socket && partnerName) {
-                    socket.emit('ice_candidate', {
-                        to: partnerName,
-                        candidate: event.candidate
-                    });
+                    socket.emit('ice_candidate', { to: partnerName, candidate: event.candidate });
                 }
             };
         }
@@ -1197,17 +1165,10 @@ app.get('/', (req, res) => {
                 callPartnerLabel.textContent = partnerName;
                 callStatusLabel.textContent = isVideo ? 'Calling (Video)...' : 'Calling (Voice)...';
                 callModal.style.display = 'flex';
-
                 await createPeerConnection(isVideo);
                 const offer = await peerConnection.createOffer();
                 await peerConnection.setLocalDescription(offer);
-
-                socket.emit('call_user', {
-                    to: partnerName,
-                    from: currentUser,
-                    offer: offer,
-                    video: isVideo
-                });
+                socket.emit('call_user', { to: partnerName, from: currentUser, offer, video: isVideo });
             } catch (err) {
                 alert('Mic/Camera permission zaroori hai call ke liye.');
                 cleanupCallLocal();
@@ -1219,16 +1180,11 @@ app.get('/', (req, res) => {
             try {
                 acceptCallBtn.style.display = 'none';
                 callStatusLabel.textContent = 'Connecting...';
-
                 await createPeerConnection(pendingVideoCall);
                 await peerConnection.setRemoteDescription(new RTCSessionDescription(pendingOffer));
                 const answer = await peerConnection.createAnswer();
                 await peerConnection.setLocalDescription(answer);
-
-                socket.emit('answer_call', {
-                    to: partnerName,
-                    answer: answer
-                });
+                socket.emit('answer_call', { to: partnerName, answer });
                 callStatusLabel.textContent = 'Connected';
                 pendingOffer = null;
             } catch (err) {
@@ -1287,28 +1243,18 @@ app.get('/', (req, res) => {
         function toggleMuteCall() {
             if (!localStream) return;
             isMuted = !isMuted;
-            localStream.getAudioTracks().forEach(track => {
-                track.enabled = !isMuted;
-            });
+            localStream.getAudioTracks().forEach(track => { track.enabled = !isMuted; });
             updateMuteButtonUI();
         }
 
         function endCall(notifyPartner) {
-            if (notifyPartner && socket && partnerName) {
-                socket.emit('end_call', { to: partnerName });
-            }
+            if (notifyPartner && socket && partnerName) socket.emit('end_call', { to: partnerName });
             cleanupCallLocal();
         }
 
         function cleanupCallLocal() {
-            if (peerConnection) {
-                peerConnection.close();
-                peerConnection = null;
-            }
-            if (localStream) {
-                localStream.getTracks().forEach(track => track.stop());
-                localStream = null;
-            }
+            if (peerConnection) { peerConnection.close(); peerConnection = null; }
+            if (localStream) { localStream.getTracks().forEach(track => track.stop()); localStream = null; }
             localVideo.srcObject = null;
             remoteVideo.srcObject = null;
             pendingOffer = null;
@@ -1323,14 +1269,12 @@ app.get('/', (req, res) => {
 
         function updatePartnerStatus(isOnline, lastSeenTime) {
             if (partnerStatus.classList.contains('typing')) return;
-
             if (isOnline) {
                 partnerStatus.textContent = 'Online';
                 partnerStatus.classList.add('online');
                 statusDot.classList.add('online');
             } else {
-                const timeStr = lastSeenTime ? 'Last seen ' + lastSeenTime : 'Offline';
-                partnerStatus.textContent = timeStr;
+                partnerStatus.textContent = lastSeenTime ? 'Last seen ' + lastSeenTime : 'Offline';
                 partnerStatus.classList.remove('online');
                 statusDot.classList.remove('online');
             }
@@ -1338,9 +1282,7 @@ app.get('/', (req, res) => {
 
         const seenSvg =
             '<svg viewBox="0 0 24 24">' +
-            '<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10' +
-            ' 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41' +
-            'L10 14.17l7.59-7.59L19 8l-9 9z"/>' +
+            '<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>' +
             '</svg>';
 
         function openModal(src) {
@@ -1352,13 +1294,8 @@ app.get('/', (req, res) => {
             e.preventDefault();
             selectedMessageData = msg;
             const isSent = msg.sender === currentUser;
-
-            document.getElementById('edit-opt-btn').style.display =
-                isSent && !msg.deleted && msg.text ? 'block' : 'none';
-
-            document.getElementById('del-opt-btn').style.display =
-                isSent && !msg.deleted ? 'block' : 'none';
-
+            document.getElementById('edit-opt-btn').style.display = isSent && !msg.deleted && msg.text ? 'block' : 'none';
+            document.getElementById('del-opt-btn').style.display = isSent && !msg.deleted ? 'block' : 'none';
             actionMenu.style.left = Math.min(e.pageX, window.innerWidth - 120) + 'px';
             actionMenu.style.top = Math.min(e.pageY, window.innerHeight - 100) + 'px';
             actionMenu.style.display = 'flex';
@@ -1380,90 +1317,50 @@ app.get('/', (req, res) => {
             actionMenu.style.display = 'none';
             const newText = prompt('Edit message:', selectedMessageData.text);
             if (newText && newText.trim()) {
-                socket.emit('edit_message', {
-                    messageId: selectedMessageData.id,
-                    newText: newText.trim()
-                });
+                socket.emit('edit_message', { messageId: selectedMessageData.id, newText: newText.trim() });
             }
         }
 
         function triggerDelete() {
             actionMenu.style.display = 'none';
             if (confirm('Delete this message for everyone?')) {
-                socket.emit('delete_message', {
-                    messageId: selectedMessageData.id
-                });
+                socket.emit('delete_message', { messageId: selectedMessageData.id });
             }
         }
 
         function toggleReaction(msgId) {
-            socket.emit('toggle_reaction', {
-                messageId: msgId,
-                reaction: '💗'
-            });
+            socket.emit('toggle_reaction', { messageId: msgId, reaction: '💗' });
         }
 
         function appendMessage(msg) {
             const div = document.createElement('div');
             const isSent = msg.sender === currentUser;
-
-            div.className =
-                'message ' +
-                (isSent ? 'sent' : 'received') +
-                (msg.deleted ? ' deleted' : '');
-
-            if (isSent && msg.seenBy.includes(partnerName)) {
-                div.classList.add('seen');
-            }
-
+            div.className = 'message ' + (isSent ? 'sent' : 'received') + (msg.deleted ? ' deleted' : '');
+            if (isSent && msg.seenBy.includes(partnerName)) div.classList.add('seen');
             div.id = 'msg-' + msg.id;
             div.ondblclick = () => toggleReaction(msg.id);
             div.oncontextmenu = (e) => showContextMenu(e, msg);
 
             let contentHTML = '';
-
-            if (msg.replyTo) {
-                contentHTML += '<div class="quoted-reply">Replying to a message</div>';
-            }
-
-            if (msg.deleted) {
-                contentHTML += '<div class="msg-body">This message was deleted</div>';
-            } else if (msg.image) {
-                contentHTML +=
-                    '<img src="' + msg.image + '" class="chat-image" ' +
-                    'onclick="openModal(\'' + msg.image + '\')" />';
-            } else if (msg.audio) {
-                contentHTML +=
-                    '<audio controls class="audio-player" src="' + msg.audio + '"></audio>';
-            } else {
-                contentHTML += '<div class="msg-body">' + msg.text + '</div>';
-            }
+            if (msg.replyTo) contentHTML += '<div class="quoted-reply">Replying to a message</div>';
+            if (msg.deleted) contentHTML += '<div class="msg-body">This message was deleted</div>';
+            else if (msg.image) contentHTML += '<img src="' + msg.image + '" class="chat-image" onclick="openModal(\\'' + msg.image + '\\')" />';
+            else if (msg.audio) contentHTML += '<audio controls class="audio-player" src="' + msg.audio + '"></audio>';
+            else contentHTML += '<div class="msg-body">' + msg.text + '</div>';
 
             const reactionActive = msg.reaction ? 'active' : '';
             const reactionText = msg.reaction || '';
-
             div.innerHTML =
                 contentHTML +
-                '<div id="reaction-' + msg.id + '" class="reaction-badge ' + reactionActive + '">' +
-                reactionText +
-                '</div>' +
-                '<div class="message-meta-wrapper">' +
-                '<div class="time">' + msg.time + '</div>' +
-                (isSent ? '<div class="seen-icon">' + seenSvg + '</div>' : '') +
-                '</div>';
-
+                '<div id="reaction-' + msg.id + '" class="reaction-badge ' + reactionActive + '">' + reactionText + '</div>' +
+                '<div class="message-meta-wrapper"><div class="time">' + msg.time + '</div>' + (isSent ? '<div class="seen-icon">' + seenSvg + '</div>' : '') + '</div>';
             messagesContainer.appendChild(div);
         }
 
         function sendMessage() {
             const text = messageInput.value.trim();
             if (!text || !socket) return;
-
-            socket.emit('send_message', {
-                text,
-                replyToId: activeReplyId
-            });
-
+            socket.emit('send_message', { text, replyToId: activeReplyId });
             messageInput.value = '';
             cancelReply();
             handleTyping(true);
@@ -1472,17 +1369,10 @@ app.get('/', (req, res) => {
         function handleImageUpload(e) {
             const file = e.target.files[0];
             if (!file || !socket) return;
-
-            if (file.size > 5 * 1024 * 1024) {
-                return alert('Image 5MB pekhsha lahan pahije');
-            }
-
+            if (file.size > 5 * 1024 * 1024) return alert('Image 5MB pekhsha lahan pahije');
             const reader = new FileReader();
             reader.onload = function(evt) {
-                socket.emit('send_message', {
-                    image: evt.target.result,
-                    replyToId: activeReplyId
-                });
+                socket.emit('send_message', { image: evt.target.result, replyToId: activeReplyId });
                 cancelReply();
             };
             reader.readAsDataURL(file);
@@ -1491,31 +1381,25 @@ app.get('/', (req, res) => {
 
         async function toggleAudioRecording() {
             const micBtn = document.getElementById('mic-btn');
-
             if (!isRecording) {
                 try {
                     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
                     mediaRecorder = new MediaRecorder(stream);
                     audioChunks = [];
-
                     mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
                     mediaRecorder.onstop = () => {
                         const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
                         const reader = new FileReader();
                         reader.onload = function(evt) {
-                            socket.emit('send_message', {
-                                audio: evt.target.result,
-                                replyToId: activeReplyId
-                            });
+                            socket.emit('send_message', { audio: evt.target.result, replyToId: activeReplyId });
                             cancelReply();
                         };
                         reader.readAsDataURL(audioBlob);
                     };
-
                     mediaRecorder.start();
                     isRecording = true;
                     micBtn.classList.add('rec-active');
-                } catch(err) {
+                } catch (err) {
                     alert('Mic permission zaroori hai.');
                 }
             } else {
@@ -1527,19 +1411,16 @@ app.get('/', (req, res) => {
 
         function handleTyping(stopImmediately = false) {
             if (!socket || !partnerName) return;
-
             if (stopImmediately) {
                 isTyping = false;
                 socket.emit('typing_status', false);
                 clearTimeout(typingTimeout);
                 return;
             }
-
             if (!isTyping) {
                 isTyping = true;
                 socket.emit('typing_status', true);
             }
-
             clearTimeout(typingTimeout);
             typingTimeout = setTimeout(() => {
                 isTyping = false;
@@ -1548,9 +1429,7 @@ app.get('/', (req, res) => {
         }
 
         messageInput.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') {
-                sendMessage();
-            }
+            if (e.key === 'Enter') sendMessage();
         });
 
         function scrollToBottom(smooth = false) {
@@ -1559,7 +1438,6 @@ app.get('/', (req, res) => {
                 behavior: smooth ? 'smooth' : 'auto'
             });
         }
-
     </script>
 </body>
 </html>
@@ -1569,11 +1447,7 @@ app.get('/', (req, res) => {
 io.use((socket, next) => {
     const password = socket.handshake.auth.password;
     const username = PASSWORD_USER_MAP[password];
-
-    if (!username) {
-        return next(new Error('Chukicha password! Invalid login.'));
-    }
-
+    if (!username) return next(new Error('Chukicha password! Invalid login.'));
     socket.username = username;
     next();
 });
@@ -1581,7 +1455,6 @@ io.use((socket, next) => {
 io.on('connection', (socket) => {
     const username = socket.username;
     activeUsers.set(socket.id, username);
-
     const connectedUsernames = Array.from(new Set(activeUsers.values()));
     const partner = username === 'Vishnu' ? 'Pooja' : 'Vishnu';
 
@@ -1592,21 +1465,16 @@ io.on('connection', (socket) => {
         lastSeen: lastSeenMap.get(partner) || null
     });
 
-    socket.broadcast.emit('user_status_change', {
-        username: username,
-        online: true
-    });
+    socket.broadcast.emit('user_status_change', { username: username, online: true });
 
     socket.on('send_message', (data) => {
         const now = Date.now();
         const lastMsgTime = userMessageTimes.get(socket.id) || 0;
         if (now - lastMsgTime < RATE_LIMIT_MS) return;
         userMessageTimes.set(socket.id, now);
-
         if (!data) return;
 
         const isPartnerOnline = Array.from(activeUsers.values()).includes(partner);
-
         const messageObj = {
             id: Date.now() + Math.random().toString(36).substring(2, 5),
             sender: username,
@@ -1631,10 +1499,7 @@ io.on('connection', (socket) => {
         }
 
         messageHistory.push(messageObj);
-        if (messageHistory.length > MAX_HISTORY) {
-            messageHistory.shift();
-        }
-
+        if (messageHistory.length > MAX_HISTORY) messageHistory.shift();
         io.emit('receive_message', messageObj);
     });
 
@@ -1686,74 +1551,44 @@ io.on('connection', (socket) => {
             }
             return msg;
         });
-
-        if (historyChanged) {
-            io.emit('history_seen_update', { viewer: username });
-        }
+        if (historyChanged) io.emit('history_seen_update', { viewer: username });
     });
 
     socket.on('call_user', (data) => {
-        latestCallAlert = {
-            to: data.to,
-            from: username,
-            video: !!data.video,
-            createdAt: Date.now()
-        };
+        latestCallAlert = { to: data.to, from: username, video: !!data.video, createdAt: Date.now() };
         for (const [sockId, user] of activeUsers.entries()) {
             if (user === data.to) {
-                io.to(sockId).emit('incoming_call', {
-                    from: username,
-                    offer: data.offer,
-                    video: data.video
-                });
+                io.to(sockId).emit('incoming_call', { from: username, offer: data.offer, video: data.video });
             }
         }
     });
 
     socket.on('answer_call', (data) => {
         for (const [sockId, user] of activeUsers.entries()) {
-            if (user === data.to) {
-                io.to(sockId).emit('call_answered', {
-                    from: username,
-                    answer: data.answer
-                });
-            }
+            if (user === data.to) io.to(sockId).emit('call_answered', { from: username, answer: data.answer });
         }
     });
 
     socket.on('ice_candidate', (data) => {
         for (const [sockId, user] of activeUsers.entries()) {
-            if (user === data.to) {
-                io.to(sockId).emit('ice_candidate', {
-                    from: username,
-                    candidate: data.candidate
-                });
-            }
+            if (user === data.to) io.to(sockId).emit('ice_candidate', { from: username, candidate: data.candidate });
         }
     });
 
     socket.on('end_call', (data) => {
         for (const [sockId, user] of activeUsers.entries()) {
-            if (user === data.to) {
-                io.to(sockId).emit('call_ended', { from: username });
-            }
+            if (user === data.to) io.to(sockId).emit('call_ended', { from: username });
         }
     });
 
     socket.on('disconnect', () => {
         activeUsers.delete(socket.id);
         userMessageTimes.delete(socket.id);
-
         const isStillConnected = Array.from(activeUsers.values()).includes(username);
-
         if (!isStillConnected) {
             const timeNow = formatISTTime(new Date());
             lastSeenMap.set(username, timeNow);
-            io.emit('user_status_change', {
-                username: username,
-                online: false,
-                lastSeen: timeNow
-            });
+            io.emit('user_status_change', { username: username, online: false, lastSeen: timeNow });
         }
     });
 });
@@ -1761,7 +1596,7 @@ io.on('connection', (socket) => {
 server.listen(PORT, '0.0.0.0', () => {
     console.log(`
 ================================
-    POOJA& VISHNU CHAT 💗
+    Pooja & Vishnu CHAT 💗
 ================================
 Server active on port: ${PORT}
 `);
