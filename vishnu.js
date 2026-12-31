@@ -647,7 +647,7 @@ app.get('/', (req, res) => {
 <body>
 
     <div id="login-screen">
-        <div class="dev-badge">DEVELOPER BY ~ VishnuCHAVAN</div>
+        <div class="dev-badge">DEVELOPER BY ~ PANDHARI CHAVAN</div>
 
         <div class="login-card">
             <h2>Pooja & Vishnu💗</h2>
