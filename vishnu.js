@@ -83,7 +83,7 @@ app.get('/', (req, res) => {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Pooja & VishnuChat 💗</title>
+    <title>Pooja & Vishnu Chat 💗</title>
 
     <style>
         * {
@@ -191,13 +191,41 @@ app.get('/', (req, res) => {
         }
 
         .header {
-            background-color: rgba(31, 11, 36, 0.94);
+            background-color: rgba(31, 11, 36, 0.96);
             padding: 12px 16px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            border-bottom: 1px solid rgba(255, 128, 171, 0.15);
-            z-index: 10;
+            flex-shrink: 0;
+            z-index: 12;
+        }
+
+        .chat-watermark-bar {
+            flex-shrink: 0;
+            width: 100%;
+            padding: 7px 12px 9px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(25, 9, 29, 0.96);
+            border-bottom: 1.5px solid #ff4081;
+            box-shadow: 0 2px 14px rgba(255, 64, 129, 0.65);
+            z-index: 11;
+        }
+
+        .chat-watermark-pill {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 6px;
+            border: 1.2px solid rgba(255, 64, 129, 0.85);
+            background: rgba(255, 64, 129, 0.12);
+            color: #ff80ab;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.1px;
+            text-transform: uppercase;
+            text-shadow: 0 0 8px rgba(255, 64, 129, 0.95), 0 0 16px rgba(255, 128, 171, 0.65);
+            box-shadow: 0 0 10px rgba(255, 64, 129, 0.45), inset 0 0 8px rgba(255, 64, 129, 0.22);
         }
 
         .user-info {
@@ -281,6 +309,7 @@ app.get('/', (req, res) => {
 
         .messages-container {
             flex: 1;
+            min-height: 0;
             overflow-y: auto;
             padding: 16px;
             background: radial-gradient(circle at center, #250f28 0%, #120913 85%);
@@ -405,6 +434,7 @@ app.get('/', (req, res) => {
             border-top: 1px solid rgba(255,128,171,0.2);
             font-size: 13px;
             color: #ff80ab;
+            flex-shrink: 0;
         }
 
         .reply-preview-bar button {
@@ -416,12 +446,13 @@ app.get('/', (req, res) => {
         }
 
         .input-area {
-            background-color: rgba(31, 11, 36, 0.94);
+            background-color: rgba(31, 11, 36, 0.96);
             padding: 10px 14px;
             display: flex;
             align-items: center;
             gap: 8px;
             border-top: 1px solid rgba(255,128,171,0.15);
+            flex-shrink: 0;
         }
 
         .input-area input[type="text"] {
@@ -650,7 +681,7 @@ app.get('/', (req, res) => {
         <div class="dev-badge">DEVELOPER BY ~ PANDHARI CHAVAN</div>
 
         <div class="login-card">
-            <h2>Pooja & Vishnu💗</h2>
+            <h2>Pooja & Vishnu 💗</h2>
 
             <div id="login-error" class="error-msg"></div>
 
@@ -697,6 +728,10 @@ app.get('/', (req, res) => {
                     </svg>
                 </button>
             </div>
+        </div>
+
+        <div class="chat-watermark-bar" aria-label="Developer Watermark">
+            <span class="chat-watermark-pill">DEVELOPER BY ~ PANDHARI CHAVAN</span>
         </div>
 
         <div class="messages-container" id="messages"></div>
